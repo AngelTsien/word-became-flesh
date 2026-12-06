@@ -8,10 +8,10 @@ ref=lambda i:re.match(r'(【[^】]+】)',M[i]).group(1)
 # expected sequence of text units, in page order
 E=[M[0],M[1]]+['<PASSAGE>']+M[2:9]
 o1=[M[2],M[3],ref(4),M[5],ref(6),M[7],ref(8)]
-o2=[M[9],ref(10),M[11],ref(12),ref(13),M[14],ref(15)]
-o3=[M[16],M[17],ref(18),ref(19),M[20],ref(21),M[22],ref(23),ref(24),ref(25),ref(26),ref(29)]
-assert len(M)==36
-E=[M[0],M[1],'<PASSAGE>']+M[2:9]+o1+M[9:16]+o2+M[16:36]+o3+[M[0],M[1]]+o1+o2+o3
+o2=[M[9],M[10],ref(11),M[12],ref(13),ref(14),M[15],ref(16)]
+o3=[M[17],M[18],ref(19),ref(20),M[21],ref(22),M[23],ref(24),ref(25),ref(26),ref(27),ref(30)]
+assert len(M)==37 and M[10]=='见证人' and M[18]=='神的计划：'
+E=[M[0],M[1],'<PASSAGE>']+M[2:9]+o1+M[9:17]+o2+M[17:37]+o3+[M[0],M[1]]+o1+o2+o3
 url=sys.argv[1]
 async def main():
   async with async_playwright() as pw:
@@ -37,5 +37,5 @@ async def main():
   if stray: ok=False;print('STRAY TEXT (outside manuscript units):',stray)
   allowed=set(M)|{'全屏'}
   badaria=[a for a in aria if a not in allowed]
-  print(json.dumps({'units':len(units),'expected':len(E)+6,'passage_chars':len(ps),'fullwidth_spaces_page':sum(u['t'].count('\u3000') for u in units),'aria_extra':badaria,'RESULT':'ZERO DIFF' if ok else 'DIFF'},ensure_ascii=False))
+  print(json.dumps({'units':len(units),'expected':len(E)-1+sum(1 for u in units if u['pass']),'passage_chars':len(ps),'fullwidth_spaces_page':sum(u['t'].count('\u3000') for u in units),'aria_extra':badaria,'RESULT':'ZERO DIFF' if ok else 'DIFF'},ensure_ascii=False))
 asyncio.run(main())

@@ -3,14 +3,14 @@ import re, json, pathlib
 R = pathlib.Path(__file__).resolve().parent.parent
 M = [l for l in (R/'manuscript.txt').read_text().split('\n') if l.strip()]
 P = (R/'passage.txt').read_text().strip('\n')
-assert len(M) == 36, len(M)
+assert len(M) == 37, len(M)
 def ref(i):
     m = re.match(r'(【[^】]+】)', M[i]); assert m, M[i]; return m.group(1)
 # passage split at verse numbers
 starts = [m.start() for m in re.finditer(r'(?:^|(?<=[。；，”’！？]))(\d+) ', P)]
 verses = [P[a:b] for a, b in zip(starts, starts[1:] + [len(P)])]
 assert len(verses) == 18 and ''.join(verses) == P
-G = [[1,2,3],[4,5],[6,7,8],[9,10,11],[12,13],[14,15],[16,17,18]]
+G = [list(range(1,10)),list(range(10,19))]
 groups = [''.join(verses[v-1] for v in g) for g in G]
 assert ''.join(groups) == P
 B = lambda *steps: {'steps': [[M[i] for i in s] for s in steps]}
@@ -23,15 +23,15 @@ S = [
  {'type':'sub','vis':'beam','title':M[7],'blocks':[B([8])]},
  {'type':'outline','vis':'outline1','head':M[2],'rows':[[M[3],ref(4)],[M[5],ref(6)],[M[7],ref(8)]]},
  {'type':'head','vis':'head2','text':M[9]},
- {'type':'sub','vis':'witness','title':None,'blocks':[B([10])]},
- {'type':'sub','vis':'reject','title':M[11],'blocks':[B([12]),B([13])]},
- {'type':'sub','vis':'lamps','title':M[14],'blocks':[B([15])]},
- {'type':'outline','vis':'outline2','head':M[9],'rows':[[None,ref(10)],[M[11],ref(12),ref(13)],[M[14],ref(15)]]},
- {'type':'head','vis':'head3','text':M[16]},
- {'type':'sub','vis':'tent','title':M[17],'blocks':[B([18]),B([19])]},
- {'type':'sub','vis':'grace','title':M[20],'blocks':[B([21])]},
- {'type':'sub','vis':'reveal','title':M[22],'blocks':[B([23]),B([24]),B([25]),B([26],[27],[28]),B([29],[30,31,32],[33,34,35])]},
- {'type':'outline','vis':'outline3','head':M[16],'rows':[[M[17],ref(18),ref(19)],[M[20],ref(21)],[M[22],ref(23),ref(24),ref(25),ref(26),ref(29)]]},
+ {'type':'sub','vis':'witness','title':M[10],'blocks':[B([11])]},
+ {'type':'sub','vis':'reject','title':M[12],'blocks':[B([13]),B([14])]},
+ {'type':'sub','vis':'lamps','title':M[15],'blocks':[B([16])]},
+ {'type':'outline','vis':'outline2','head':M[9],'rows':[[M[10],ref(11)],[M[12],ref(13),ref(14)],[M[15],ref(16)]]},
+ {'type':'head','vis':'head3','text':M[17]},
+ {'type':'sub','vis':'tent','title':M[18],'blocks':[B([19]),B([20])]},
+ {'type':'sub','vis':'grace','title':M[21],'blocks':[B([22])]},
+ {'type':'sub','vis':'reveal','title':M[23],'blocks':[B([24]),B([25]),B([26]),B([27],[28],[29]),B([30],[31,32,33],[34,35,36])]},
+ {'type':'outline','vis':'outline3','head':M[17],'rows':[[M[18],ref(19),ref(20)],[M[21],ref(22)],[M[23],ref(24),ref(25),ref(26),ref(27),ref(30)]]},
 ]
 final = {'type':'final','vis':'final','title':M[0],'sub':M[1],'cols':[{'head':s['head'],'rows':s['rows']} for s in S if s['type']=='outline']}
 S.append(final)

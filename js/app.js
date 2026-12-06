@@ -83,69 +83,79 @@ const SVG={
 
 /* ---------- 每个场景的视觉 ---------- */
 const lampPos=[];for(let n=0;lampPos.length<26&&n<2000;n++){const x=3+rnd()*94,y=4+rnd()*92;if(x>6&&x<94&&y>17&&y<85)continue;lampPos.push([x,y,.5+rnd()*.9])}
+/* 每个场景：一幅水彩画（img/）+ 光层 + 雾层；镜头推进由 build() 统一处理 */
+const ART={dawn:{i:'dawn',d:.32},passage:{i:'dawn_b',d:.6},head1:{i:'gather',d:.42},gather:{i:'gather',d:.5},create:{i:'create',d:.48,cam:0},beam:{i:'beam',d:.42},outline1:{i:'gather_b',d:.62},
+ head2:{i:'witness',d:.42,pos:'82% 50%'},witness:{i:'witness',d:.5},reject:{i:'reject',d:.45},lamps:{i:'lamps',d:.52},outline2:{i:'lamps_b',d:.62},
+ head3:{i:'tent',d:.36,cam:0},tent:{i:'tent',d:.5,alt:'serpent'},grace:{i:'grace',d:.64,cam:0},reveal:{i:'reveal',d:.46,alt:'glory'},outline3:{i:'reveal_b',d:.62},final:{i:'glory',light:1}};
+const fl=(k,x,y,w,c)=>`<div class="vx" data-k="${k}" style="${sq(x,y,w)};opacity:0">${cv('glow',c||'#fff3d6',fill)}</div>`;
+const burst=(tl,q,k,t,a,s)=>{tl.fromTo(q(k),{opacity:0,scale:.15},{opacity:1,scale:s||1.5,duration:.12,ease:'power2.out'},t).to(q(k),{opacity:a==null?.35:a,scale:(s||1.5)*.72,duration:.3,ease:'power2.inOut'},t+.12)};
 const VIS={
- dawn:{html:()=>`<div class="vx" data-k="core" style="${sq(50,50,'120vmin')}">${cv('rays','#ffe3a6',fill)}</div><div class="vx" style="${sq(50,50,'80vmin')}">${cv('glow','#ffd98f',fill+';opacity:.55','breathe')}</div>`},
+ dawn:{html:()=>`<div class="vx" data-k="core" style="${sq(51,55,'120vmin')}">${cv('rays','#ffe3a6',fill)}</div><div class="vx" style="${sq(51,55,'70vmin')}">${cv('glow','#ffd98f',fill+';opacity:.5','breathe')}</div>`},
  passage:{html:()=>`<div class="vx" data-k="g" style="${sq(50,48,'110vmin')}">${cv('glow','#cfdcff',fill)}</div>`,
-   anim:(tl,q,T)=>{T.P.forEach((p,k)=>tl.fromTo(q('g'),{opacity:.15+k*.08,scale:.8+k*.05},{opacity:.23+k*.08,scale:.85+k*.05,duration:.9},T.win(k)))}},
- head1:{html:()=>`<div class="vx" data-k="r" style="${sq(50,50,'120vmin')}">${cv('rays','#dfe8ff',fill)}</div><div class="vx" data-k="g" style="${sq(50,50,'70vmin')}">${cv('glow','#e2eaff',fill)}</div>`,
-   anim:(tl,q)=>{tl.fromTo(q('r'),{scale:.5,opacity:0},{scale:1,opacity:.7,duration:.8},.1).fromTo(q('g'),{scale:.3},{scale:1,duration:.7},.1)}},
- gather:{html:()=>`<div class="vx" data-k="g" style="${sq(50,50,'110vmin')}">${cv('bloom','#c9d8ff',fill)}</div>`,
-   anim:(tl,q,T,st)=>{tl.fromTo(q('g'),{scale:.15,opacity:.2},{scale:1,opacity:.55,duration:.8},.1).fromTo(st,{g:0},{g:1,duration:.8},.05)}},
- create:{html:()=>`<div class="vx" data-k="pl" style="left:50%;top:62%;width:140vmax;height:70vmax;margin-left:-70vmax">${cv('planet','#7fb0ff',fill)}</div><div class="vx" data-k="sun" style="${sq(50,86,'64vmin')}">${cv('glow','#ffe6b0',fill)}</div>`,
-   anim:(tl,q)=>{tl.fromTo(q('pl'),{y:()=>VH()*.45},{y:0,duration:.85,ease:'power1.out'},.05).fromTo(q('sun'),{opacity:0,scale:.4,y:()=>VH()*.3},{opacity:1,scale:1,y:0,duration:.7},.25)}},
- beam:{html:()=>`<div class="vx" data-k="dl" style="left:-25%;top:-10%;width:75%;height:120%">${cv('fog','#000003',fill)}</div><div class="vx" data-k="dr" style="right:-25%;top:-10%;width:75%;height:120%">${cv('fog','#000003',fill)}</div><div class="vx" data-k="b" style="left:50%;top:-5%;width:26vmin;margin-left:-13vmin;height:110%">${cv('beam','#ffd98a',fill,'flick')}</div>`,
-   anim:(tl,q)=>{tl.fromTo(q('b'),{scaleX:0,opacity:0},{scaleX:1,opacity:1,duration:.5},.15).fromTo(q('dl'),{xPercent:-60},{xPercent:0,duration:.75},.05).fromTo(q('dr'),{xPercent:60},{xPercent:0,duration:.75},.05)
-     .to(q('dl'),{xPercent:-8,duration:.25},.68).to(q('dr'),{xPercent:8,duration:.25},.68).to(q('b'),{opacity:.55,duration:.3},.62)}},
- head2:{html:()=>`<div class="vx" data-k="b" style="left:50%;top:-5%;width:16vmin;margin-left:-8vmin;height:110%">${cv('beam','#ffe1a0',fill)}</div><div class="vx" data-k="g" style="${sq(50,50,'80vmin')}">${cv('glow','#ffe1a0',fill)}</div>`,
-   anim:(tl,q)=>{tl.fromTo(q('b'),{scaleY:0,opacity:0,transformOrigin:'50% 0%'},{scaleY:1,opacity:.75,duration:.6},.08).fromTo(q('g'),{scale:.2,opacity:0},{scale:1,opacity:.7,duration:.6},.3)}},
- witness:{html:()=>`<div class="vx" data-k="o" style="${sq(80,24,'60vmin')}">${cv('glow','#ffdc96',fill,'breathe')}</div><div class="vx fwrap" data-k="f">${SVG.figure}</div>`,
-   anim:(tl,q)=>{tl.fromTo(q('o'),{scale:.2,opacity:0},{scale:1,opacity:1,duration:.6},.08).fromTo(q('f'),{x:()=>-innerWidth*.08,opacity:0},{x:0,opacity:1,duration:.6},.25)}},
- reject:{html:()=>`<div class="vx doors" data-k="d">${[0,1,2,3,4].map(()=>`<div class="door"><i class="lt"></i><i class="lf l"></i><i class="lf r"></i></div>`).join('')}</div><div class="vx" data-k="w" style="left:-20%;top:-35%;width:140%;height:95%">${cv('fog','#3a0705',fill)}</div><div class="vx" data-k="w2" style="left:-10%;top:-30%;width:120%;height:80%">${cv('fog','#0a0000',fill)}</div>`,
-   anim:(tl,q,T,st,root)=>{
-     const L=$$('.lf.l',root),R=$$('.lf.r',root);
-     tl.fromTo(q('d'),{opacity:0,y:()=>VH()*.06},{opacity:1,y:0,duration:.4},.05)
-       .fromTo(L,{scaleX:0},{scaleX:1,duration:.25,stagger:.07},.4).fromTo(R,{scaleX:0},{scaleX:1,duration:.25,stagger:.07},.4)
-       .fromTo($$('.lt',root),{opacity:1},{opacity:.12,duration:.25,stagger:.07},.42);
+   anim:(tl,q,T)=>{T.P.forEach((p,k)=>tl.fromTo(q('g'),{opacity:.12+k*.08,scale:.8+k*.06},{opacity:.2+k*.08,scale:.86+k*.06,duration:.9},T.win(k)))}},
+ head1:{html:()=>`<div class="vx" data-k="r" style="${sq(54,38,'130vmin')}">${cv('rays','#fff0c8',fill)}</div>${fl('fl',54,38,'90vmin')}`,
+   anim:(tl,q)=>{burst(tl,q,'fl',.28,.45,1.6);tl.fromTo(q('r'),{scale:.3,opacity:0},{scale:1,opacity:.75,duration:.55,ease:'power3.out'},.3)}},
+ gather:{html:()=>`<div class="vx" data-k="g" style="${sq(54,36,'100vmin')}">${cv('bloom','#ffe8b8',fill)}</div>`,
+   anim:(tl,q,T,st)=>{tl.fromTo(q('g'),{scale:.1,opacity:0},{scale:1,opacity:.5,duration:.8,ease:'power2.out'},.1).fromTo(st,{g:0},{g:1,duration:.8},.05)}},
+ create:{html:()=>`${fl('sun',73,76,'60vmin','#ffe2a0')}<div class="vx" data-k="r" style="${sq(73,76,'120vmin')}">${cv('rays','#ffe2a6',fill)}</div>`,
+   anim:(tl,q,T,st,root,art)=>{tl.fromTo(art,{scale:1.42,yPercent:16},{scale:1.1,yPercent:-2,duration:.88,ease:'power2.inOut'},0);
+     tl.fromTo(q('sun'),{opacity:0,scale:.3},{opacity:1,scale:1,duration:.4,ease:'power2.out'},.45).fromTo(q('r'),{opacity:0,scale:.4},{opacity:.6,scale:1,duration:.4},.5)}},
+ beam:{html:()=>`<div class="vx dk" data-k="dk"></div><div class="vx" data-k="dl" style="left:-30%;top:-10%;width:80%;height:120%">${cv('fog','#000003',fill)}</div><div class="vx" data-k="dr" style="right:-30%;top:-10%;width:80%;height:120%">${cv('fog','#000003',fill)}</div><div class="vx" data-k="r" style="${sq(66,16,'150vmin')}">${cv('rays','#fff0c8',fill)}</div>${fl('fl',66,18,'120vmin','#fff6e0')}<div class="vx" data-k="b" style="left:57%;top:-6%;width:24vmin;margin-left:-12vmin;height:105%;transform-origin:50% 0;rotate:14deg">${cv('beam','#ffe3a6',fill,'flick')}</div>`,
+   anim:(tl,q)=>{tl.fromTo(q('dk'),{opacity:.94},{opacity:.94,duration:.01},0).fromTo([q('dl'),q('dr')],{xPercent:0,opacity:1},{xPercent:0,opacity:1,duration:.01},0);
+     /* 光照进黑暗：爆发 */
+     burst(tl,q,'fl',.42,.3,1.8);
+     tl.to(q('dk'),{opacity:0,duration:.22,ease:'power2.out'},.44).to(q('dl'),{xPercent:-75,duration:.4,ease:'power3.out'},.44).to(q('dr'),{xPercent:75,duration:.4,ease:'power3.out'},.44)
+       .fromTo(q('r'),{opacity:0,scale:.2},{opacity:.8,scale:1.1,duration:.45,ease:'power3.out'},.44).fromTo(q('b'),{scaleY:0,opacity:0},{scaleY:1,opacity:.7,duration:.3,ease:'power2.out'},.42)}},
+ head2:{html:()=>`<div class="vx" data-k="b" style="left:50%;top:-5%;width:16vmin;margin-left:-8vmin;height:110%">${cv('beam','#ffe1a0',fill)}</div>${fl('fl',50,46,'100vmin','#ffe8b8')}`,
+   anim:(tl,q)=>{tl.fromTo(q('b'),{scaleY:0,opacity:0,transformOrigin:'50% 0%'},{scaleY:1,opacity:.6,duration:.5},.08);burst(tl,q,'fl',.3,.5,1.4)}},
+ witness:{html:()=>`${fl('o',85,50,'70vmin','#ffdc96')}`,
+   anim:(tl,q)=>{tl.fromTo(q('o'),{scale:.2,opacity:0},{scale:1,opacity:.9,duration:.6,ease:'power2.out'},.12)}},
+ reject:{html:()=>`<div class="vx dk" data-k="dk" style="opacity:0"></div><div class="vx" data-k="w" style="left:-20%;top:-35%;width:140%;height:95%">${cv('fog','#2a0504',fill)}</div><div class="vx" data-k="w2" style="left:-10%;top:-30%;width:120%;height:85%">${cv('fog','#000000',fill)}</div><div class="vx" data-k="w3" style="left:-20%;bottom:-30%;width:140%;height:70%">${cv('fog','#000000',fill)}</div>${fl('lt',50,70,'30vmin','#ffe4b0')}`,
+   anim:(tl,q,T,st)=>{tl.fromTo(q('lt'),{opacity:0,scale:.3},{opacity:.85,scale:1,duration:.4},.25).to(q('lt'),{opacity:.25,scale:.6,duration:.3},.66);
      const w=T.win(1);
-     tl.to(q('d'),{opacity:.25,duration:.4},w+.05).fromTo([q('w'),q('w2')],{y:()=>-VH()*.6,opacity:0},{y:0,opacity:1,duration:.75,stagger:.08},w+.1).fromTo(st,{alt:0},{alt:1,duration:.7},w+.1);
-   }},
- lamps:{html:()=>lampPos.map(([x,y,s])=>`<div class="vx lamp" style="${sq(x,y,(s*11).toFixed(1)+'vmin')}">${cv('glow','#ffcf7a',fill)}</div>`).join(''),
-   anim:(tl,q,T,st,root)=>{tl.fromTo($$('.lamp',root),{opacity:0,scale:.2},{opacity:1,scale:1,duration:.18,stagger:{each:.02,from:'random'}},.2)}},
- head3:{html:()=>`<div class="vx" data-k="g" style="${sq(50,50,'100vmin')}">${cv('glow','#ffd58a',fill)}</div><div class="vx" data-k="r" style="${sq(50,50,'125vmin')}">${cv('rays','#ffe2a6',fill)}</div>`,
-   anim:(tl,q)=>{tl.fromTo(q('g'),{y:()=>-VH()*.55,scale:.4},{y:0,scale:1,duration:.75,ease:'power2.out'},.05).fromTo(q('r'),{opacity:0,scale:.6},{opacity:.6,scale:1,duration:.6},.4)}},
- tent:{html:()=>`<div class="vx" data-k="b" style="left:50%;top:-4%;width:22vmin;margin-left:-11vmin;height:80%">${cv('beam','#ffdc94',fill)}</div><div class="vx" data-k="r" style="${sq(50,80,'110vmin')}">${cv('rays','#ffdfa0',fill)}</div><div class="vx" data-k="tg" style="${sq(50,84,'60vmin')}">${cv('glow','#ffd27a',fill,'breathe')}</div><div class="vx twrap" data-k="t">${SVG.tent}</div><div class="spw"><div class="vx" data-k="sp" style="${fill}">${SVG.serpent}</div><div class="vx seed" data-k="sd">${cv('glow','#fff0c8',fill,'breathe')}</div></div>`,
-   anim:(tl,q,T)=>{tl.fromTo(q('t'),{opacity:0,y:()=>VH()*.05},{opacity:1,y:0,duration:.35},.02).fromTo(q('b'),{scaleY:0,opacity:0,transformOrigin:'50% 0%'},{scaleY:1,opacity:1,duration:.45},.1)
-     .fromTo(q('tg'),{opacity:0,scale:.3},{opacity:1,scale:1,duration:.35},.45).fromTo(q('r'),{opacity:0,scale:.5},{opacity:.55,scale:1,duration:.4},.5).to(q('b'),{opacity:.45,duration:.25},.65);
-     /* 创3:15：应许的光（女人的后裔）与蛇 */
+     /* 约壹5：全世界卧在那恶者手下——沉重的黑暗压下来 */
+     tl.fromTo([q('w'),q('w2')],{y:()=>-VH()*.6,opacity:0},{y:0,opacity:1,duration:.7,stagger:.08,ease:'power2.in'},w+.08).fromTo(q('w3'),{y:()=>VH()*.4,opacity:0},{y:0,opacity:.95,duration:.6},w+.15)
+       .to(q('dk'),{opacity:.6,duration:.6},w+.1).to(q('lt'),{opacity:0,duration:.3},w+.1).fromTo(st,{alt:0},{alt:1,duration:.7},w+.1)}},
+ lamps:{html:()=>lampPos.map(([x,y,s])=>`<div class="vx lamp" style="${sq(x,y,(s*8).toFixed(1)+'vmin')}">${cv('glow','#ffcf7a',fill,'flick')}</div>`).join('')+fl('g',58,30,'70vmin','#ffe6b0'),
+   anim:(tl,q,T,st,root)=>{tl.fromTo(q('g'),{opacity:0,scale:.3},{opacity:.8,scale:1,duration:.5},.15).fromTo($$('.lamp',root),{opacity:0,scale:.2,y:()=>VH()*.05},{opacity:1,scale:1,y:0,duration:.2,stagger:{each:.018,from:'random'}},.2)}},
+ head3:{html:()=>`${fl('g',50,40,'90vmin','#fff0c8')}<div class="vx" data-k="r" style="${sq(50,40,'130vmin')}">${cv('rays','#ffe9b8',fill)}</div>`,
+   anim:(tl,q,T,st,root,art)=>{tl.fromTo(art,{scale:1.5,yPercent:22},{scale:1.12,yPercent:2,duration:.85,ease:'power2.inOut'},0)
+     .fromTo(q('g'),{y:()=>-VH()*.6,scale:.4,opacity:0},{y:0,scale:1,opacity:.9,duration:.42,ease:'power2.in'},.05);burst(tl,q,'g',.47,.55,1.35);
+     tl.fromTo(q('r'),{opacity:0,scale:.4},{opacity:.7,scale:1,duration:.35,ease:'power3.out'},.47)}},
+ tent:{html:()=>`${fl('tg',50,78,'60vmin','#ffd27a')}<div class="vx" data-k="b" style="left:50%;top:-6%;width:26vmin;margin-left:-13vmin;height:84%">${cv('beam','#ffe2a6',fill,'flick')}</div>${fl('sd',37,80,'60vmin','#fff3d0')}`,
+   anim:(tl,q,T,st,root,art,art2)=>{tl.fromTo(q('tg'),{opacity:0,scale:.3},{opacity:.9,scale:1,duration:.4},.35).fromTo(q('b'),{scaleY:0,opacity:0,transformOrigin:'50% 0%'},{scaleY:1,opacity:.6,duration:.45,ease:'power2.out'},.1);
+     /* 创3:15：女人的后裔与蛇 */
      const w=T.win(1);
-     tl.to([q('t'),q('tg')],{opacity:.28,duration:.3},w+.05).to([q('b'),q('r')],{opacity:.12,duration:.3},w+.05)
-       .fromTo(q('sp'),{opacity:0,x:()=>-innerWidth*.12},{opacity:1,x:0,duration:.45,ease:'power1.out'},w+.1)
-       .fromTo(q('sd'),{opacity:0,scale:.3,y:()=>-VH()*.55},{opacity:1,scale:1,y:0,duration:.45,ease:'power2.in'},w+.35)
-       .to(q('sp'),{opacity:.5,duration:.15},w+.78)}},
- grace:{html:()=>`<div class="vx tabw" data-k="tb">${SVG.tablets}</div>${[0,1,2,3].map(i=>`<div class="vx wv" data-k="w${i}" style="bottom:${-3+i*3.2}vh;opacity:${1-i*.15}">${SVG.wave(i)}</div>`).join('')}<div class="vx" data-k="g" style="${sq(78,70,'80vmin')}">${cv('glow','#ffd98a',fill)}</div>`,
-   anim:(tl,q)=>{tl.fromTo(q('tb'),{opacity:0,y:()=>VH()*.05},{opacity:.75,y:0,duration:.35},.05).fromTo(q('g'),{opacity:0,scale:.4},{opacity:.8,scale:1,duration:.5},.2);
-     [0,1,2,3].forEach(i=>tl.fromTo(q('w'+i),{xPercent:70,opacity:0},{xPercent:0,opacity:1,duration:.35,ease:'power1.out'},.25+i*.1))}},
- reveal:{html:()=>`<div class="vx" data-k="r" style="${sq(50,50,'125vmin')}">${cv('rays','#ffe6b0',fill)}</div><div class="vx" data-k="g" style="${sq(50,50,'90vmin')}">${cv('glow','#ffe0a0',fill)}</div><div class="vx rwrap" data-k="s">${SVG.radiant}</div>
-   <div class="vx" data-k="oj" style="${sq(10,50,'50vmin')}">${cv('glow','#ffd98a',fill)}</div><div class="vx" data-k="op" style="${sq(90,50,'40vmin')}">${cv('glow','#bcd0ff',fill)}</div>
-   <div class="vx" data-k="bl" style="left:50%;top:60%;width:120vmax;height:120vmax;margin-left:-60vmax;margin-top:-60vmax">${cv('bloom','#ffe7b0',fill)}</div>`,
-   anim:(tl,q,T,st)=>{const W=T.win;
-     tl.fromTo(q('r'),{opacity:0,scale:.6},{opacity:.45,scale:.9,duration:.6},.1).fromTo(q('g'),{opacity:0,scale:.4},{opacity:.55,scale:.9,duration:.6},.1).fromTo(q('s'),{opacity:0,y:()=>VH()*.04},{opacity:.26,y:0,duration:.6},.25)
-       .set([q('oj'),q('op')],{opacity:0,scale:.5},0).set(q('bl'),{opacity:0,scale:.3,y:()=>VH()*.3},0);
-     tl.to(q('r'),{opacity:.62,scale:1.05,duration:.6},W(1)+.2).to(q('g'),{opacity:.75,scale:1,duration:.6},W(1)+.2);
-     tl.to(q('r'),{opacity:.75,scale:1.15,duration:.6},W(2)+.2).to(q('g'),{opacity:.95,scale:1.1,duration:.6},W(2)+.2).to(q('s'),{opacity:.32,duration:.6},W(2)+.2);
-     tl.to([q('s'),q('r')],{opacity:0,duration:.35},W(3)+.05).to(q('g'),{opacity:.3,scale:.7,duration:.4},W(3)+.05).to(q('oj'),{opacity:1,scale:1,duration:.5},W(3)+.3).to(q('op'),{opacity:.35,scale:.8,duration:.5},W(3)+.3);
+     tl.to([q('tg'),q('b')],{opacity:0,duration:.3},w+.05).fromTo(art2,{opacity:0,scale:1.3},{opacity:1,scale:1.12,duration:.45,ease:'power2.out'},w+.05);
+     burst(tl,q,'sd',w+.5,.55,1.4)}},
+ grace:{html:()=>`${fl('g',78,30,'80vmin','#fff0c8')}<div class="vx" data-k="r" style="${sq(78,30,'120vmin')}">${cv('rays','#fff0c8',fill)}</div>`,
+   anim:(tl,q,T,st,root,art)=>{tl.fromTo(art,{scale:1.3,xPercent:5},{scale:1.1,xPercent:-1,duration:.85,ease:'power2.inOut'},0)
+     .fromTo(q('g'),{opacity:0,scale:.4},{opacity:.8,scale:1,duration:.5},.3).fromTo(q('r'),{opacity:0,scale:.5},{opacity:.5,scale:1,duration:.5},.35)}},
+ reveal:{html:()=>`<div class="vx" data-k="r" style="${sq(50,52,'130vmin')}">${cv('rays','#ffe6b0',fill)}</div>${fl('g',50,56,'90vmin','#ffe0a0')}
+   ${fl('oj',12,50,'50vmin','#ffd98a')}${fl('op',88,50,'40vmin','#bcd0ff')}
+   <div class="vx" data-k="bl" style="left:50%;top:40%;width:120vmax;height:120vmax;margin-left:-60vmax;margin-top:-60vmax;opacity:0">${cv('bloom','#fff2d0',fill)}</div>`,
+   anim:(tl,q,T,st,root,art,art2)=>{const W=T.win;
+     tl.fromTo(q('r'),{opacity:0,scale:.6},{opacity:.4,scale:.9,duration:.6},.1).fromTo(q('g'),{opacity:0,scale:.4},{opacity:.5,scale:.9,duration:.6},.1)
+       .set([q('oj'),q('op')],{opacity:0,scale:.5},0).set(q('bl'),{opacity:0,scale:.3},0).set(art2,{opacity:0},0);
+     tl.to(q('r'),{opacity:.55,scale:1.05,duration:.6},W(1)+.2).to(q('g'),{opacity:.65,scale:1,duration:.6},W(1)+.2);
+     tl.to(q('r'),{opacity:.7,scale:1.15,duration:.6},W(2)+.2).to(q('g'),{opacity:.8,scale:1.1,duration:.6},W(2)+.2);
+     tl.to(q('r'),{opacity:0,duration:.35},W(3)+.05).to(q('g'),{opacity:.3,scale:.7,duration:.4},W(3)+.05).to(q('oj'),{opacity:1,scale:1,duration:.5},W(3)+.3).to(q('op'),{opacity:.35,scale:.8,duration:.5},W(3)+.3);
      tl.to(q('oj'),{scale:1.12,duration:.5},W(4)+.3);
      tl.to(q('op'),{opacity:1,scale:1.05,duration:.35},W(5)+.2).to(q('oj'),{scale:1.2,duration:.35},W(5)+.55);
-     tl.to([q('oj'),q('op')],{opacity:0,duration:.35},W(6)+.05).to(q('bl'),{opacity:.32,scale:.6,y:()=>VH()*.36,duration:.7},W(6)+.2).to(q('r'),{opacity:.3,scale:1.2,duration:.6},W(6)+.3).to(st,{alt:.55,duration:.7},W(6)+.1);
-     tl.to(q('bl'),{opacity:.4,scale:.8,y:()=>VH()*.36,duration:.7},W(7)+.2).to(st,{alt:.8,duration:.7},W(7)+.1).to(q('r'),{opacity:.36,scale:1.35,duration:.6},W(7)+.3);
-     tl.to(q('bl'),{opacity:.48,scale:1,y:()=>VH()*.36,duration:.7},W(8)+.2).to(st,{alt:1,duration:.7},W(8)+.1).to(q('r'),{opacity:.42,scale:1.5,duration:.6},W(8)+.3);
+     /* 提前3:16：凯旋的金白荣耀 */
+     tl.to([q('oj'),q('op'),q('g')],{opacity:0,duration:.35},W(6)+.05).fromTo(art2,{opacity:0,scale:1.28},{opacity:1,scale:1.14,duration:.6,ease:'power2.out'},W(6)+.1).to(q('sh'),{opacity:0,duration:.6},W(6)+.1).fromTo(q('sh2'),{opacity:0},{opacity:1,duration:.6},W(6)+.1);burst(tl,q,'bl',W(6)+.5,.35,1);
+     tl.to(q('r'),{opacity:.35,scale:1.2,duration:.6},W(6)+.3).to(st,{alt:.55,duration:.7},W(6)+.1);
+     tl.to(q('bl'),{opacity:.45,scale:.85,duration:.6},W(7)+.2).to(st,{alt:.8,duration:.7},W(7)+.1).to(q('r'),{opacity:.42,scale:1.35,duration:.6},W(7)+.3);
+     tl.to(q('bl'),{opacity:.55,scale:1,duration:.6},W(8)+.2).to(st,{alt:1,duration:.7},W(8)+.1).to(q('r'),{opacity:.5,scale:1.5,duration:.6},W(8)+.3);
    }},
  outline1:{html:()=>`<div class="vx" data-k="r" style="${sq(50,50,'125vmin')}">${cv('rays','#cfdcff',fill)}</div>`,anim:(tl,q)=>{tl.fromTo(q('r'),{opacity:0,scale:.7},{opacity:.35,scale:1,duration:.7},.1)}},
  outline2:{html:()=>`<div class="vx" data-k="r" style="${sq(50,50,'125vmin')}">${cv('rays','#ffe0a0',fill)}</div>`,anim:(tl,q)=>{tl.fromTo(q('r'),{opacity:0,scale:.7},{opacity:.35,scale:1,duration:.7},.1)}},
  outline3:{html:()=>`<div class="vx" data-k="r" style="${sq(50,50,'125vmin')}">${cv('rays','#ffe6b0',fill)}</div>`,anim:(tl,q)=>{tl.fromTo(q('r'),{opacity:0,scale:.7},{opacity:.45,scale:1,duration:.7},.1)}},
- final:{html:()=>`<div class="vx" data-k="bl" style="${sq(50,50,'120vmax')}">${cv('bloom','#fffaf0',fill)}</div><div class="vx" data-k="r" style="${sq(50,50,'125vmin')}">${cv('rays','#ffffff',fill)}</div>`,
-   anim:(tl,q)=>{tl.fromTo(q('bl'),{opacity:0,scale:.4},{opacity:.9,scale:1,duration:.8},.05).fromTo(q('r'),{opacity:0},{opacity:.5,duration:.6},.3)}}
+ final:{html:()=>`<div class="vx" data-k="bl" style="${sq(50,40,'120vmax')}">${cv('bloom','#fffaf0',fill)}</div><div class="vx" data-k="r" style="${sq(50,30,'130vmin')}">${cv('rays','#ffffff',fill)}</div>`,
+   anim:(tl,q)=>{tl.fromTo(q('bl'),{opacity:0,scale:.3},{opacity:.7,scale:1,duration:.7,ease:'power2.out'},.05).fromTo(q('r'),{opacity:0,scale:.5},{opacity:.6,scale:1,duration:.6},.2)}}
 };
+const artHTML=v=>{const a=ART[v];if(!a)return'';const im=(n,k,o)=>`<div class="vx art" data-k="${k}"${o?' style="opacity:0"':''}><img src="img/${n}.webp?v=1" alt="" decoding="async" draggable="false"${a.pos?` style="object-position:${a.pos}"`:''}></div>`;
+  return im(a.i,'art')+(a.alt?im(a.alt,'art2',1):'')+`<div class="vx shade${a.light?' lt':''}" data-k="sh" style="--d:${a.d||.5}"></div>${a.alt==='glory'?'<div class="vx shade warm" data-k="sh2" style="opacity:0"></div>':''}<div class="vx fg" data-k="fg">${cv('fog',a.light?'#fff6e2':'#081028',fill)}</div>`};
 /* 天空调色：top, bottom, 光晕强度, 暖度, 光晕 y, 星光, 粒子色, 粒子竖直速度, 粒子密度, 亮场景 */
 const PAL={
  dawn:['#010208','#060a1a',.2,.55,.5,.95,'cool',-.004,.6],
@@ -174,7 +184,7 @@ const mkPal=a=>({top:rgb(a[0]),bot:rgb(a[1]),glow:a[2],warm:a[3],gy:a[4],stars:a
 /* ---------- 构建 DOM ---------- */
 const secs=[],META=[];
 SC.forEach((s,i)=>{
-  const sec=document.createElement('section');sec.className=`sc t-${s.type} v-${s.vis}${/^(tent|grace|reject|witness)$/.test(s.vis)?' resv':''}`;sec.id='sc'+i;
+  const sec=document.createElement('section');sec.className=`sc t-${s.type} v-${s.vis}`;sec.id='sc'+i;
   let txt='',nSteps=1,cls='';
   if(s.type==='hero'){
     txt=`<div class="hero"><h1 class="ht" data-t aria-label="${esc(s.title)}">${charsHTML(s.title)}</h1><p class="hs" data-t>${esc(s.sub)}</p></div>`;
@@ -182,7 +192,7 @@ SC.forEach((s,i)=>{
     nSteps=s.groups.length;
     txt=`<div class="wrap">${cv('veil','#02040c','','veil')}<div class="blocks">${s.groups.map((g,k)=>`<div class="blk" data-b="${k}"><p class="vl pass" data-t data-step="${k}">${tokHTML(g)}</p></div>`).join('')}</div></div>`;
   }else if(s.type==='head'){
-    txt=`<div class="head"><h2 data-t aria-label="${esc(s.text)}">${charsHTML(s.text)}</h2><i class="rule"></i></div>`;
+    txt=`<div class="head">${cv('glow','#ffe6b0','','hfl')}<h2 data-t aria-label="${esc(s.text)}">${charsHTML(s.text)}</h2><i class="rule"></i></div>`;
   }else if(s.type==='sub'){
     let k=0;const bl=s.blocks.map((b,bi)=>{const lines=b.steps.map(st=>st.map(l=>lineHTML(l,k)).join('')+(k++,''));const fl=b.steps.flat();return `<div class="blk${fl.length>3&&fl.slice(1).every(l=>l.length<12)?' lines6':''}" data-b="${bi}">${lines.join('')}</div>`});
     nSteps=k;
@@ -192,7 +202,7 @@ SC.forEach((s,i)=>{
   }else{
     txt=`<div class="fin">${cv('veil','#fff8e8','','veil')}<h1 data-t>${esc(s.title)}</h1><p class="fs" data-t>${esc(s.sub)}</p><div class="cols">${s.cols.map(c=>`<div class="col"><h3 data-t>${esc(c.head)}</h3><ul>${c.rows.map(r=>`<li${r[0]?'':' class="noT"'}>${r[0]?`<span class="ot" data-t>${esc(r[0])}</span>`:''}<span class="rs">${r.slice(1).map(x=>`<span class="or" data-t>${esc(x)}</span>`).join('')}</span></li>`).join('')}</ul></div>`).join('')}</div></div>`;
   }
-  sec.innerHTML=`<div class="stk"><div class="vis">${VIS[s.vis].html()}</div><div class="txt">${txt}</div></div>`;
+  sec.innerHTML=`<div class="stk"><div class="vis">${artHTML(s.vis)}${VIS[s.vis].html()}</div><div class="txt">${txt}</div></div>`;
   const P0=s.type==='hero'?0:1,P=[];for(let k=0;k<nSteps;k++)P.push(P0+k);
   const end=P[P.length-1]+(i===N-1?FIN_TAIL:OUT);
   sec.style.setProperty('--u',(end+1).toFixed(3));
@@ -252,7 +262,7 @@ function build(i){
   if(s.type==='passage'||s.type==='sub'){
     const veil=$('.veil',sec);tl.fromTo(veil,{opacity:0},{opacity:.82,duration:.4},.1);
     const title=$('.st',sec);
-    if(title){tl.fromTo($$('.c',title),{opacity:0,y:yEm(title,.35)},{opacity:1,y:0,duration:.35,stagger:.05},.22);tl.fromTo($('.orn',sec),{scaleX:0},{scaleX:1,duration:.35},.4)}
+    if(title){tl.fromTo($$('.c',title),{opacity:0,scale:1.7,y:yEm(title,.2)},{opacity:1,scale:1,y:0,duration:.32,stagger:.045,ease:'power3.out'},.2);tl.fromTo($('.orn',sec),{scaleX:0},{scaleX:1,duration:.35},.4)}
     const blks=$$('.blk',sec);let prevBlk=null;
     for(let k=0;k<P.length;k++){
       const lines=$$(`.vl[data-step="${k}"]`,sec),blk=lines[0].closest('.blk');
@@ -262,7 +272,7 @@ function build(i){
       prevBlk=blk;
     }
   }else if(s.type==='head'){
-    const h=$('h2',sec);tl.fromTo($$('.c',h),{opacity:0,y:yEm(h,.3)},{opacity:1,y:0,duration:.4,stagger:.05},.25).fromTo($('.rule',sec),{scaleX:0},{scaleX:1,duration:.4},.5);
+    const h=$('h2',sec);tl.fromTo($('.hfl',sec),{opacity:0,scale:.2},{opacity:1,scale:1.25,duration:.18,ease:'power2.out'},.28).to($('.hfl',sec),{opacity:.4,scale:1,duration:.35},.46).fromTo($$('.c',h),{opacity:0,scale:2.2,y:yEm(h,.05)},{opacity:1,scale:1,y:0,duration:.38,stagger:.045,ease:'expo.out'},.25).fromTo($('.rule',sec),{scaleX:0},{scaleX:1,duration:.4},.5);
   }else if(s.type==='outline'){
     const el=$('.ol',sec);tl.fromTo($('.veil',el),{opacity:0},{opacity:.82,duration:.4},.1).fromTo($('h2',el),{opacity:0,y:yEm(el,.5)},{opacity:1,y:0,duration:.3},.25)
       .fromTo($$('li',el),{opacity:0,y:yEm(el,.6)},{opacity:1,y:0,duration:.3,stagger:.1},.4);
@@ -270,9 +280,16 @@ function build(i){
     const el=$('.fin',sec);tl.fromTo($('.veil',el),{opacity:0},{opacity:.9,duration:.4},.1).fromTo([$('h1',el),$('.fs',el)],{opacity:0,y:yEm(el,.5)},{opacity:1,y:0,duration:.3,stagger:.08},.2)
       .fromTo($$('.col',el),{opacity:0,y:yEm(el,.8)},{opacity:1,y:0,duration:.35,stagger:.1},.38);
   }
-  const V=VIS[s.vis];if(V.anim&&!reduce)V.anim(tl,q,T,m.st,vis);
+  const art=q('art'),art2=q('art2'),fg=q('fg'),A=ART[s.vis]||{};
+  if(!reduce&&art){
+    /* 镜头：入场推近，每按一步再推近一点；雾层视差 */
+    if(s.type!=='hero'&&A.cam!==0)tl.fromTo(art,{scale:1.26,yPercent:2.5},{scale:1.1,yPercent:0,duration:.75,ease:'power2.out'},0);
+    if(s.type!=='hero')for(let k=1;k<P.length;k++)tl.to(art,{scale:1.1+Math.min(.03*k,.15),duration:.55,ease:'power2.inOut'},P[k-1]+.1);
+    if(fg)tl.fromTo(fg,{yPercent:18,xPercent:-3},{yPercent:-12,xPercent:3,duration:m.end,data:'ambient'},0);
+  }
+  const V=VIS[s.vis];if(V.anim&&!reduce)V.anim(tl,q,T,m.st,vis,art,art2);
   if(!reduce)$$('canvas[data-cv=rays]',vis).forEach(c=>tl.fromTo(c,{rotation:-6},{rotation:6,duration:m.end,data:'ambient'},0));
-  if(i<N-1){const t=P[P.length-1]+.12;tl.to(txt,{opacity:0,y:()=>-VH()*.035,duration:.5},t).to(vis,{opacity:0,duration:.6},t+.05)}
+  if(i<N-1){const t=P[P.length-1]+.12;tl.to(txt,{opacity:0,y:()=>-VH()*.035,duration:.5},t).to(vis,{opacity:0,duration:.6},t+.05);if(art&&!reduce)tl.to([art,art2].filter(Boolean),{scale:'+=.08',duration:.6},t+.05)}
   tl.to({},{duration:.001},m.end-.001);
   tl.getChildren(false,true,false).forEach(c=>{if(c.data==='ambient')return;const a=c.startTime(),b=a+c.totalDuration();P.forEach(p=>{if(a<p-1e-4&&b>p+1e-4)console.warn('step-span scene',i,'P',p,'tween',a.toFixed(3),b.toFixed(3))})});
   if(tl.duration()>m.end+.0011)console.warn('timeline overflow',i,tl.duration(),m.end);
@@ -332,7 +349,7 @@ addEventListener('keydown',e=>{
 },{capture:true});
 
 /* 记住当前位置：刷新后回到同一步（完成状态） */
-const KEY='wf-step-v1';
+const KEY='wf-step-v2';
 function save(j){try{sessionStorage.setItem(KEY,String(j))}catch(e){}}
 let saveT=0;
 function onScrollEnd(){clearTimeout(saveT);saveT=setTimeout(()=>{if(!gliding)save(nearest(scrollY_()))},500)}
