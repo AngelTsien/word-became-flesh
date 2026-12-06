@@ -227,7 +227,17 @@ canvas[data-cv=rays]{animation:rspin 150s linear infinite,rpulse 6s ease-in-out 
 .logos .lrows{text-align:center}
 .logos .llb{font-weight:700;color:var(--gold);letter-spacing:.16em;font-size:.78em;margin:0.85em 0 .25em;text-shadow:0 0 .3em rgba(0,0,0,.95)}
 .logos .ll{letter-spacing:.06em;line-height:1.7;color:var(--cream);text-shadow:0 0 .35em rgba(0,0,8,.95),0 1px .5em rgba(0,0,10,.9)}
-.logos .emph{display:block;font-weight:700;text-align:center;color:var(--gold2);letter-spacing:.12em;line-height:1.7;margin-top:.15em;padding:.45em .4em;text-shadow:0 0 .18em rgba(0,0,0,.85),0 0 .55em rgba(255,210,130,.5);background:linear-gradient(90deg,transparent,rgba(230,197,132,.16),transparent)}
+.logos .emph{display:block;position:relative;font-weight:700;text-align:center;color:var(--gold2);letter-spacing:.12em;line-height:1.7;margin-top:.15em;padding:.55em .6em;text-shadow:0 0 .18em rgba(0,0,0,.85),0 0 .55em rgba(255,210,130,.5);background:none}
+.logos .emph::before{content:"";position:absolute;left:50%;top:50%;width:160%;height:240%;transform:translate(-50%,-50%);z-index:-1;pointer-events:none;background:radial-gradient(ellipse 48% 42% at 50% 50%,rgba(230,197,132,.22) 0%,rgba(230,197,132,.08) 40%,rgba(230,197,132,0) 72%)}
+/* soft text scrim: CSS ellipse only (hide rectangular canvas veil on this card) */
+.logos>canvas.veil{opacity:0!important}
+.logos::before{content:"";position:absolute;left:50%;top:42%;width:165%;height:145%;transform:translate(-50%,-50%);z-index:-1;pointer-events:none;background:radial-gradient(ellipse 42% 48% at 50% 50%,rgba(2,5,14,.88) 0%,rgba(2,5,14,.7) 38%,rgba(2,5,14,.32) 62%,rgba(2,5,14,0) 78%)}
+/* hide the painting's hard horizon behind a feathered wash, no box */
+.v-logos .art::after{content:"";position:absolute;inset:-1px;pointer-events:none;background:radial-gradient(ellipse 52% 62% at 50% 55%,rgba(3,6,16,.7) 0%,rgba(3,6,16,.4) 46%,rgba(3,6,16,0) 74%),linear-gradient(180deg,rgba(3,6,16,0) 38%,rgba(3,6,16,.2) 62%,rgba(3,6,16,.42) 100%)}
+/* feather the top of the ground fog layer so it never reads as a hard band */
+.fg{-webkit-mask-image:linear-gradient(to bottom,transparent 0%,#000 28%,#000 100%);mask-image:linear-gradient(to bottom,transparent 0%,#000 28%,#000 100%)}
+.fg2{-webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 70%,transparent 100%);mask-image:linear-gradient(to bottom,#000 0%,#000 70%,transparent 100%)}
+
 .v-dao .art{animation:daor 140s linear infinite}
 @keyframes daor{to{transform:rotate(360deg)}}
 .v-dao .art img{animation-duration:52s}

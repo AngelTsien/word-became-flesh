@@ -60,7 +60,7 @@ function paint(el){
   }else if(t==='fog'){
     [[.5,.5,.48,.46,.95],[.3,.35,.3,.3,.7],[.7,.65,.32,.32,.7],[.45,.8,.3,.22,.6]].forEach(b=>{x.save();x.translate(b[0]*w,b[1]*h);x.scale(b[2]*w,b[3]*h);const g=x.createRadialGradient(0,0,0,0,0,1);g.addColorStop(0,`rgba(${rg},${b[4]})`);g.addColorStop(.6,`rgba(${rg},${b[4]*.6})`);g.addColorStop(1,`rgba(${rg},0)`);x.fillStyle=g;x.fillRect(-1,-1,2,2);x.restore()});
   }else if(t==='veil'){
-    x.save();x.translate(w/2,h/2);x.scale(w/2,h/2);const g=x.createRadialGradient(0,0,0,0,0,1);g.addColorStop(0,`rgba(${rg},.86)`);g.addColorStop(.6,`rgba(${rg},.7)`);g.addColorStop(1,`rgba(${rg},0)`);x.fillStyle=g;x.fillRect(-1,-1,2,2);x.restore();
+    x.save();x.translate(w/2,h/2);x.scale(w/2,h/2);const g=x.createRadialGradient(0,0,0,0,0,1);g.addColorStop(0,`rgba(${rg},.9)`);g.addColorStop(.38,`rgba(${rg},.72)`);g.addColorStop(.68,`rgba(${rg},.28)`);g.addColorStop(1,`rgba(${rg},0)`);x.fillStyle=g;x.fillRect(-1.05,-1.05,2.1,2.1);x.restore();
   }else if(t==='planet'){
     const R=w*.9,cx=w/2,cy=R+h*.18;
     const at=x.createRadialGradient(cx,cy,R*.96,cx,cy,R*1.12);at.addColorStop(0,`rgba(${rg},.9)`);at.addColorStop(.25,`rgba(${rg},.35)`);at.addColorStop(1,`rgba(${rg},0)`);
@@ -86,7 +86,7 @@ const lampPos=[];for(let n=0;lampPos.length<26&&n<2000;n++){const x=3+rnd()*94,y
 /* 每个场景：一幅水彩画（img/）+ 光层 + 雾层；镜头推进由 build() 统一处理 */
 const ART={dawn:{i:'dawn',d:.32},passage:{i:'dawn_b',d:.6},head1:{i:'gather',d:.42},gather:{i:'gather',d:.5},create:{i:'create',d:.48,cam:0},beam:{i:'beam',d:.42},outline1:{i:'gather_b',d:.62},
  head2:{i:'witness',d:.42,pos:'82% 50%'},witness:{i:'witness',d:.5},reject:{i:'reject',d:.45},lamps:{i:'lamps',d:.52},outline2:{i:'lamps_b',d:.62},
- head3:{i:'tent',d:.36,cam:0},tent:{i:'tent',d:.5,alt:'serpent'},grace:{i:'grace',d:.64,cam:0},reveal:{i:'reveal',d:.46,alt:'glory'},outline3:{i:'reveal_b',d:.62},final:{i:'glory',light:1},dao:{i:'dao',d:.52,src:'img/dao.webp?v=1'},logos:{i:'logos',d:.48,src:'img/logos.webp?v=1',pos:'50% 18%'}};
+ head3:{i:'tent',d:.36,cam:0},tent:{i:'tent',d:.5,alt:'serpent'},grace:{i:'grace',d:.64,cam:0},reveal:{i:'reveal',d:.46,alt:'glory'},outline3:{i:'reveal_b',d:.62},final:{i:'glory',light:1},dao:{i:'dao',d:.52,src:'img/dao.webp?v=1'},logos:{i:'logos',d:.48,src:'img/logos.webp?v=2',pos:'50% 18%'}};
 const fl=(k,x,y,w,c)=>`<div class="vx" data-k="${k}" style="${sq(x,y,w)};opacity:0">${cv('glow',c||'#fff3d6',fill)}</div>`;
 const burst=(tl,q,k,t,a,s)=>{tl.fromTo(q(k),{opacity:0,scale:.15},{opacity:1,scale:s||1.5,duration:.12,ease:'power2.out'},t).to(q(k),{opacity:a==null?.35:a,scale:(s||1.5)*.72,duration:.3,ease:'power2.inOut'},t+.12)};
 const VIS={
