@@ -77,6 +77,7 @@ const SVG={
  tent:`<svg viewBox="0 0 600 300" class="tent"><path class="tf" d="M40 290L300 40L560 290Z"/><path d="M40 290L300 40L560 290M300 40V12M300 40L230 290M300 40L370 290M10 290H590"/><path class="door" d="M262 290L300 150L338 290Z"/></svg>`,
  tablets:`<svg viewBox="0 0 260 220" class="tab"><path d="M20 210V60a50 50 0 0 1 100 0v150zM140 210V60a50 50 0 0 1 100 0v150z"/><path class="ln" d="M40 80h60M40 100h60M40 120h60M40 140h60M40 160h60M40 180h60M160 80h60M160 100h60M160 120h60M160 140h60M160 160h60M160 180h60"/></svg>`,
  wave:i=>`<svg viewBox="0 0 1200 200" preserveAspectRatio="none" class="wave"><path d="M0 ${70+i*6}C150 ${20+i*10} 300 ${120-i*6} 450 ${70+i*4}S750 ${20+i*8} 900 ${70}S1100 ${110} 1200 ${60+i*5}V200H0Z"/></svg>`,
+ serpent:`<svg viewBox="0 0 600 120" class="serp"><path class="sb" d="M14 84C80 24 140 112 210 72S330 22 400 72S512 104 548 64"/><path class="sl" d="M14 84C80 24 140 112 210 72S330 22 400 72S512 104 548 64"/><ellipse class="sh" cx="562" cy="58" rx="22" ry="14" transform="rotate(-24 562 58)"/></svg>`,
  radiant:`<svg viewBox="0 0 200 300" class="rad"><path d="M100 30a20 20 0 1 1 0 40a20 20 0 1 1 0-40z"/><path d="M72 84q28-12 56 0l34 70-10 6-28-46 4 70 14 112H58l14-112 4-70-28 46-10-6z"/></svg>`
 };
 
@@ -112,9 +113,15 @@ const VIS={
    anim:(tl,q,T,st,root)=>{tl.fromTo($$('.lamp',root),{opacity:0,scale:.2},{opacity:1,scale:1,duration:.18,stagger:{each:.02,from:'random'}},.2)}},
  head3:{html:()=>`<div class="vx" data-k="g" style="${sq(50,50,'100vmin')}">${cv('glow','#ffd58a',fill)}</div><div class="vx" data-k="r" style="${sq(50,50,'125vmin')}">${cv('rays','#ffe2a6',fill)}</div>`,
    anim:(tl,q)=>{tl.fromTo(q('g'),{y:()=>-VH()*.55,scale:.4},{y:0,scale:1,duration:.75,ease:'power2.out'},.05).fromTo(q('r'),{opacity:0,scale:.6},{opacity:.6,scale:1,duration:.6},.4)}},
- tent:{html:()=>`<div class="vx" data-k="b" style="left:50%;top:-4%;width:22vmin;margin-left:-11vmin;height:80%">${cv('beam','#ffdc94',fill)}</div><div class="vx" data-k="r" style="${sq(50,80,'110vmin')}">${cv('rays','#ffdfa0',fill)}</div><div class="vx" data-k="tg" style="${sq(50,84,'60vmin')}">${cv('glow','#ffd27a',fill,'breathe')}</div><div class="vx twrap" data-k="t">${SVG.tent}</div>`,
-   anim:(tl,q)=>{tl.fromTo(q('t'),{opacity:0,y:()=>VH()*.05},{opacity:1,y:0,duration:.35},.02).fromTo(q('b'),{scaleY:0,opacity:0,transformOrigin:'50% 0%'},{scaleY:1,opacity:1,duration:.45},.1)
-     .fromTo(q('tg'),{opacity:0,scale:.3},{opacity:1,scale:1,duration:.35},.45).fromTo(q('r'),{opacity:0,scale:.5},{opacity:.55,scale:1,duration:.4},.5).to(q('b'),{opacity:.45,duration:.25},.65)}},
+ tent:{html:()=>`<div class="vx" data-k="b" style="left:50%;top:-4%;width:22vmin;margin-left:-11vmin;height:80%">${cv('beam','#ffdc94',fill)}</div><div class="vx" data-k="r" style="${sq(50,80,'110vmin')}">${cv('rays','#ffdfa0',fill)}</div><div class="vx" data-k="tg" style="${sq(50,84,'60vmin')}">${cv('glow','#ffd27a',fill,'breathe')}</div><div class="vx twrap" data-k="t">${SVG.tent}</div><div class="spw"><div class="vx" data-k="sp" style="${fill}">${SVG.serpent}</div><div class="vx seed" data-k="sd">${cv('glow','#fff0c8',fill,'breathe')}</div></div>`,
+   anim:(tl,q,T)=>{tl.fromTo(q('t'),{opacity:0,y:()=>VH()*.05},{opacity:1,y:0,duration:.35},.02).fromTo(q('b'),{scaleY:0,opacity:0,transformOrigin:'50% 0%'},{scaleY:1,opacity:1,duration:.45},.1)
+     .fromTo(q('tg'),{opacity:0,scale:.3},{opacity:1,scale:1,duration:.35},.45).fromTo(q('r'),{opacity:0,scale:.5},{opacity:.55,scale:1,duration:.4},.5).to(q('b'),{opacity:.45,duration:.25},.65);
+     /* 创3:15：应许的光（女人的后裔）与蛇 */
+     const w=T.win(1);
+     tl.to([q('t'),q('tg')],{opacity:.28,duration:.3},w+.05).to([q('b'),q('r')],{opacity:.12,duration:.3},w+.05)
+       .fromTo(q('sp'),{opacity:0,x:()=>-innerWidth*.12},{opacity:1,x:0,duration:.45,ease:'power1.out'},w+.1)
+       .fromTo(q('sd'),{opacity:0,scale:.3,y:()=>-VH()*.55},{opacity:1,scale:1,y:0,duration:.45,ease:'power2.in'},w+.35)
+       .to(q('sp'),{opacity:.5,duration:.15},w+.78)}},
  grace:{html:()=>`<div class="vx tabw" data-k="tb">${SVG.tablets}</div>${[0,1,2,3].map(i=>`<div class="vx wv" data-k="w${i}" style="bottom:${-3+i*3.2}vh;opacity:${1-i*.15}">${SVG.wave(i)}</div>`).join('')}<div class="vx" data-k="g" style="${sq(78,70,'80vmin')}">${cv('glow','#ffd98a',fill)}</div>`,
    anim:(tl,q)=>{tl.fromTo(q('tb'),{opacity:0,y:()=>VH()*.05},{opacity:.75,y:0,duration:.35},.05).fromTo(q('g'),{opacity:0,scale:.4},{opacity:.8,scale:1,duration:.5},.2);
      [0,1,2,3].forEach(i=>tl.fromTo(q('w'+i),{xPercent:70,opacity:0},{xPercent:0,opacity:1,duration:.35,ease:'power1.out'},.25+i*.1))}},

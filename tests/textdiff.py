@@ -9,8 +9,9 @@ ref=lambda i:re.match(r'(【[^】]+】)',M[i]).group(1)
 E=[M[0],M[1]]+['<PASSAGE>']+M[2:9]
 o1=[M[2],M[3],ref(4),M[5],ref(6),M[7],ref(8)]
 o2=[M[9],ref(10),M[11],ref(12),ref(13),M[14],ref(15)]
-o3=[M[16],M[17],ref(18),M[19],ref(20),M[21],ref(22),ref(23),ref(24),ref(25),ref(28)]
-E=[M[0],M[1],'<PASSAGE>']+M[2:9]+o1+M[9:16]+o2+M[16:35]+o3+[M[0],M[1]]+o1+o2+o3
+o3=[M[16],M[17],ref(18),ref(19),M[20],ref(21),M[22],ref(23),ref(24),ref(25),ref(26),ref(29)]
+assert len(M)==36
+E=[M[0],M[1],'<PASSAGE>']+M[2:9]+o1+M[9:16]+o2+M[16:36]+o3+[M[0],M[1]]+o1+o2+o3
 url=sys.argv[1]
 async def main():
   async with async_playwright() as pw:

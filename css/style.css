@@ -1,5 +1,5 @@
-@font-face{font-family:"WF Serif";src:url(../fonts/wf-Regular.woff2?v=1) format("woff2");font-weight:400;font-display:block}
-@font-face{font-family:"WF Serif";src:url(../fonts/wf-Bold.woff2?v=1) format("woff2");font-weight:700;font-display:block}
+@font-face{font-family:"WF Serif";src:url(../fonts/wf-Regular.woff2?v=2) format("woff2");font-weight:400;font-display:block}
+@font-face{font-family:"WF Serif";src:url(../fonts/wf-Bold.woff2?v=2) format("woff2");font-weight:700;font-display:block}
 :root{
   --serif:"WF Serif","Songti SC","Noto Serif SC","Noto Serif CJK SC","STSong",serif;
   --gold:#e6c584;--gold2:#f6e2b0;--cream:#f4ecdd;--ink:#2a2014;
@@ -152,3 +152,9 @@ ul{list-style:none}
 .rad{width:100%;height:100%;display:block}
 .rad path{fill:rgba(255,240,205,.16);stroke:rgba(255,236,190,.9);stroke-width:1.2}
 @media (prefers-reduced-motion:reduce){.hero .ht .c,.hero .hs{animation:none!important;opacity:1!important;transform:none!important}}
+.spw{position:absolute;left:calc(8vw + var(--sal));bottom:calc(3vh + var(--sab));width:min(50vw,66vh);aspect-ratio:5/1}
+.serp{width:100%;height:100%;display:block;overflow:visible}
+.serp .sb{fill:none;stroke:#120707;stroke-width:16;stroke-linecap:round}
+.serp .sl{fill:none;stroke:rgba(190,90,60,.85);stroke-width:2;stroke-linecap:round}
+.serp .sh{fill:#120707;stroke:rgba(190,90,60,.9);stroke-width:2}
+.seed{left:93.7%;top:48%;width:34vmin;height:34vmin;margin:-17vmin 0 0 -17vmin}

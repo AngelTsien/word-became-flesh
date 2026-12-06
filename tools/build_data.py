@@ -3,7 +3,7 @@ import re, json, pathlib
 R = pathlib.Path(__file__).resolve().parent.parent
 M = [l for l in (R/'manuscript.txt').read_text().split('\n') if l.strip()]
 P = (R/'passage.txt').read_text().strip('\n')
-assert len(M) == 35, len(M)
+assert len(M) == 36, len(M)
 def ref(i):
     m = re.match(r'(【[^】]+】)', M[i]); assert m, M[i]; return m.group(1)
 # passage split at verse numbers
@@ -28,10 +28,10 @@ S = [
  {'type':'sub','vis':'lamps','title':M[14],'blocks':[B([15])]},
  {'type':'outline','vis':'outline2','head':M[9],'rows':[[None,ref(10)],[M[11],ref(12),ref(13)],[M[14],ref(15)]]},
  {'type':'head','vis':'head3','text':M[16]},
- {'type':'sub','vis':'tent','title':M[17],'blocks':[B([18])]},
- {'type':'sub','vis':'grace','title':M[19],'blocks':[B([20])]},
- {'type':'sub','vis':'reveal','title':M[21],'blocks':[B([22]),B([23]),B([24]),B([25],[26],[27]),B([28],[29,30,31],[32,33,34])]},
- {'type':'outline','vis':'outline3','head':M[16],'rows':[[M[17],ref(18)],[M[19],ref(20)],[M[21],ref(22),ref(23),ref(24),ref(25),ref(28)]]},
+ {'type':'sub','vis':'tent','title':M[17],'blocks':[B([18]),B([19])]},
+ {'type':'sub','vis':'grace','title':M[20],'blocks':[B([21])]},
+ {'type':'sub','vis':'reveal','title':M[22],'blocks':[B([23]),B([24]),B([25]),B([26],[27],[28]),B([29],[30,31,32],[33,34,35])]},
+ {'type':'outline','vis':'outline3','head':M[16],'rows':[[M[17],ref(18),ref(19)],[M[20],ref(21)],[M[22],ref(23),ref(24),ref(25),ref(26),ref(29)]]},
 ]
 final = {'type':'final','vis':'final','title':M[0],'sub':M[1],'cols':[{'head':s['head'],'rows':s['rows']} for s in S if s['type']=='outline']}
 S.append(final)
